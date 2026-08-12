@@ -257,7 +257,9 @@ GBL_DECLS_END
 #define GBL_PROPERTIES_REGISTER_2(object, list)                     \
     GBL_STMT_START {                                                \
         for(size_t  p = 0; p < object##_Property_Id_count; ++p) {   \
-            object##_registerProperty_(p,                           \
+            /* id param is GblEnum; property counts are tiny, but the  */ \
+            /* implicit narrowing warns at every expansion site.       */ \
+            object##_registerProperty_((GblEnum)p,                  \
                                        list? &list[p] : GBL_NULL);  \
         }                                                           \
     } GBL_STMT_END
