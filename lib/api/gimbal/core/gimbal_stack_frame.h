@@ -108,7 +108,11 @@ GBL_INLINE void GblCallRecord_construct(GblCallRecord* pRecord, GBL_RESULT resul
     pRecord->result = GBL_RESULT_UNKNOWN;
     pRecord->message[0] = '\0';
     pRecord->srcLocation.pFile = pRecord->srcLocation.pFunc = GBL_NULL;
-    if GBL_UNLIKELY(pFmt) vsprintf(pRecord->message, pFmt, varArgs);
+    // message[] is GBL_CTX_RESULT_MSG_BUFFER_SIZE (128) bytes and callers pass
+    // arbitrary-length strings through %s (file paths, strerror(), libevmu's
+    // 256-byte _lastErrorMsg), so the unbounded vsprintf() this replaces could
+    // overrun the record.
+    if GBL_UNLIKELY(pFmt) vsnprintf(pRecord->message, sizeof(pRecord->message), pFmt, varArgs);
     va_end(varArgs);
     pRecord->srcLocation    = source;
     pRecord->result         = resultCode;
